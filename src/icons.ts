@@ -1,4 +1,5 @@
 import { icons, type IconNode } from 'lucide';
+import { context2d, squareCanvas } from './dom.ts';
 
 const library: Readonly<Record<string, IconNode>> = icons;
 export const iconIds = Object.freeze(Object.keys(library).sort());
@@ -86,20 +87,35 @@ function iconPaths(id: string) {
   return result;
 }
 
+/** Strokes a Lucide icon in its 24-unit box with the current transform. */
+function strokeIcon(ctx: CanvasRenderingContext2D, id: unknown, color: string, lineWidth: number) {
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const entry of iconPaths(safeIcon(id))) {
+    ctx.stroke(entry.path);
+    if (entry.filled) ctx.fill(entry.path);
+  }
+}
+
+/** A 96 px black-on-transparent PNG of the icon; the iOS widget tints it as a template image. */
+export async function iconPng(id: unknown) {
+  const canvas = squareCanvas(96), ctx = context2d(canvas);
+  ctx.scale(4, 4);
+  strokeIcon(ctx, id, '#000', 2);
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw new Error('The icon could not be drawn.');
+  return blob.arrayBuffer();
+}
+
 export function drawPadIcon(ctx: CanvasRenderingContext2D, iconId: unknown, binding: string, width: number, height: number) {
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   const size = Math.min(width, height) * .40;
   ctx.translate((width - size) / 2, height * .47 - size / 2);
   ctx.scale(size / 24, size / 24);
-  ctx.strokeStyle = ctx.fillStyle = '#17191a';
-  ctx.lineWidth = 1.9;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (const entry of iconPaths(safeIcon(iconId))) {
-    ctx.stroke(entry.path);
-    if (entry.filled) ctx.fill(entry.path);
-  }
+  strokeIcon(ctx, iconId, '#17191a', 1.9);
   ctx.restore();
   ctx.save();
   ctx.fillStyle = '#252727';

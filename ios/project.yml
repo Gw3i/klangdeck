@@ -1,0 +1,118 @@
+# XcodeGen spec. Regenerate the committed project with: cd ios && xcodegen
+# Signing uses team 6D4YX9Z88A. The App Group is a literal registered for that team; a different APP_ID or
+# team also needs its own registered group here, because the group does not follow APP_ID.
+name: Klangdeck
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    APP_ID: app.klangdeck.Klangdeck
+    APP_GROUP: &appGroup group.app.klangdeck.Klangdeck
+    MARKETING_VERSION: "1.3.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Klangdeck:
+    type: application
+    platform: iOS
+    sources:
+      - Klangdeck
+      - Shared
+      - path: Web
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - target: KlangdeckWidget
+    info:
+      path: Klangdeck/Info.plist
+      properties:
+        CFBundleDisplayName: klangdeck
+        KlangdeckAppGroup: $(APP_GROUP)
+        UIBackgroundModes: [audio]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Klangdeck/Klangdeck.entitlements
+      properties:
+        com.apple.security.application-groups: [*appGroup]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        DEVELOPMENT_TEAM: 6D4YX9Z88A
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  KlangdeckWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: klangdeck
+        KlangdeckAppGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/KlangdeckWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [*appGroup]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        DEVELOPMENT_TEAM: 6D4YX9Z88A
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  KlangdeckTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Klangdeck
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+  KlangdeckUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Klangdeck
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        TEST_TARGET_NAME: Klangdeck
+schemes:
+  Klangdeck:
+    build:
+      targets:
+        Klangdeck: all
+    test:
+      targets:
+        - KlangdeckTests
+        # The physical-device diagnostics need a widget already on the Home Screen; select them by name (README).
+        - name: KlangdeckUITests
+          skippedTests: [PhysicalDiagnosticUITests]
+  # Opt-in: the physical-device diagnostics, selected by name with -only-testing (README).
+  KlangdeckDiagnostics:
+    build:
+      targets:
+        Klangdeck: all
+    test:
+      targets:
+        - name: KlangdeckUITests
+          selectedTests: [PhysicalDiagnosticUITests]

@@ -14,3 +14,6 @@ release/
 *.pem
 *.key
 userData/
+ios/Web/
+ios/Klangdeck.xcodeproj/xcuserdata/
+ios/Klangdeck.xcodeproj/project.xcworkspace/xcuserdata/

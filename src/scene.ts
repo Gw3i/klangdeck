@@ -3,8 +3,12 @@ import { getKeycapGeometry, getCapDecalGeometry, CAP_WIDTH } from './keycap.ts';
 import { drawPadIcon } from './icons.ts';
 import type { Appearance } from './appearance.ts';
 import type { Pad } from './board.ts';
+import { context2d, squareCanvas } from './dom.ts';
 
 // All values are metres. The skirt stays 1.8 mm above the plate at full travel.
+
+/** The widget key image spans this many decal widths, centred on the decal, so a key's shadow fits inside. */
+const KEY_ART_SPAN = 1.7;
 const PLATE_TOP = 0.0078;
 const REST_Y = PLATE_TOP + 0.004;
 const TRAVEL = 0.0022;
@@ -12,6 +16,9 @@ const PITCH = 0.0198;
 const SHELL_SIZE = 0.110;
 const PLATE_SIZE = 0.092;
 const VIEW_HALF_HEIGHT = 0.063;
+// The narrowest Mac window (600x660) still shows the whole shell. Narrower views, such as a phone
+// in portrait, widen the vertical extent instead of cropping the sides.
+const MIN_VIEW_HALF_WIDTH = VIEW_HALF_HEIGHT * 600 / 660;
 
 interface Point {
   x: number;
@@ -32,6 +39,7 @@ interface Key {
   group: THREE.Group;
   cap: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  label: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   canvas: HTMLCanvasElement;
   texture: THREE.CanvasTexture;
   down: boolean;
@@ -41,16 +49,6 @@ interface Key {
   iconKey: string | null;
 }
 
-function context2d(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('Canvas 2D is unavailable.');
-  return context;
-}
-function squareCanvas(size: number) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  return canvas;
-}
 /** A rounded rectangle in the XZ plane, centred on the origin. */
 function roundedPath(width: number, depth: number, radius: number) {
   const path = new THREE.Shape(), x = width / 2, z = depth / 2;
@@ -75,6 +73,13 @@ function beveledSlab(shape: THREE.Shape, height: number, bevel: number, curveSeg
 }
 const flatMaterial = (parameters: THREE.MeshBasicMaterialParameters) =>
   new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, ...parameters });
+function cropped(source: HTMLCanvasElement, x: number, y: number, width: number, height: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  context2d(canvas).drawImage(source, x, y, width, height, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/png');
+}
 function shadeBowl(ctx: CanvasRenderingContext2D) {
   // Fixed-light cavity shading is baked into the surface-conforming decal.
   // It makes the circular recess legible without shadow maps or extra draws.
@@ -101,6 +106,10 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
   renderer.toneMappingExposure = 1.05;
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden', 'true');
+  // Counted for the diagnostics only; nothing restores the scene yet.
+  const gl = { lost: 0, restored: 0 };
+  renderer.domElement.addEventListener('webglcontextlost', () => gl.lost++);
+  renderer.domElement.addEventListener('webglcontextrestored', () => gl.restored++);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-.063, .063, VIEW_HALF_HEIGHT, -VIEW_HALF_HEIGHT, .01, 1);
   camera.position.set(0, .25, .065);
@@ -302,7 +311,7 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
     texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const label = new THREE.Mesh(decal, flatMaterial({ map: texture, polygonOffset: true, polygonOffsetFactor: -1 }));
     group.add(label);
-    keys.push({ group, cap, shadow, canvas, texture, down: false, playing: false, depth: 0, velocity: 0, iconKey: null });
+    keys.push({ group, cap, shadow, label, canvas, texture, down: false, playing: false, depth: 0, velocity: 0, iconKey: null });
   }
 
   let width = 1, height = 1, raf = 0, last = 0, nextFrameAt = 0, rendered = 0;
@@ -317,7 +326,7 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
     return { x: (p.x + 1) * width / 2, y: (1 - p.y) * height / 2 };
   }
   function layout() {
-    const scale = height / (VIEW_HALF_HEIGHT * 2);
+    const scale = height / (camera.top * 2);
     const padRects = keys.map(k => {
       const p = project(k.group.position.x, REST_Y, k.group.position.z);
       return {
@@ -393,9 +402,11 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
     width = host.clientWidth;
     height = host.clientHeight;
     renderer.setSize(width, height);
-    const aspect = width / height;
-    camera.left = -VIEW_HALF_HEIGHT * aspect;
-    camera.right = VIEW_HALF_HEIGHT * aspect;
+    const aspect = width / height, halfHeight = Math.max(VIEW_HALF_HEIGHT, MIN_VIEW_HALF_WIDTH / aspect);
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
+    camera.left = -halfHeight * aspect;
+    camera.right = halfHeight * aspect;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
     layout();
@@ -460,9 +471,69 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
       for (const k of keys) k.down = false;
       invalidate();
     },
+    /**
+     * Renders the real shell without keys, and one blank key with its shadow, as PNG data URLs for the iPhone widget.
+     * WidgetKit cannot run WebGL, so the widget composes these still images with native buttons and icons.
+     */
+    artwork() {
+      const k = keys[0], meshes: THREE.Object3D[] = [];
+      scene.traverse(o => {
+        if (o instanceof THREE.Mesh) meshes.push(o);
+      });
+      const shown = meshes.map(o => o.visible), keyParts = new Set<THREE.Object3D>([k.cap, k.label, k.shadow]);
+      const perKey = new Set<THREE.Object3D>([diffuseShadow, ...keys.flatMap(key => [key.cap, key.label, key.shadow])]);
+      const blank = squareCanvas(512), map = k.label.material.map, blankMap = new THREE.CanvasTexture(blank);
+      shadeBowl(context2d(blank));
+      blankMap.colorSpace = THREE.SRGBColorSpace;
+      k.label.material.map = blankMap;
+      const ratio = renderer.getPixelRatio(), side = 768;
+      // Borrows the live renderer, camera, meshes and key texture; a failed capture must still hand them back.
+      try {
+        renderer.setPixelRatio(1);
+        renderer.setSize(side, side, false);
+        Object.assign(camera, { top: VIEW_HALF_HEIGHT, bottom: -VIEW_HALF_HEIGHT, left: -VIEW_HALF_HEIGHT, right: VIEW_HALF_HEIGHT });
+        camera.updateProjectionMatrix();
+        const shot = (visible: (o: THREE.Object3D) => boolean) => {
+          meshes.forEach(o => o.visible = visible(o));
+          renderer.render(scene, camera);
+          const ctx = context2d(squareCanvas(side));
+          ctx.drawImage(renderer.domElement, 0, 0);
+          return ctx;
+        };
+        const toPixel = (v: THREE.Vector3) => {
+          const p = v.clone().project(camera);
+          return { x: (p.x + 1) * side / 2, y: (1 - p.y) * side / 2 };
+        };
+        // Shell: crop to everything that was drawn.
+        const shellCtx = shot(o => !perKey.has(o)), pixels = shellCtx.getImageData(0, 0, side, side).data;
+        let top = side, left = side, right = 0, bottom = 0;
+        for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) if (pixels[(y * side + x) * 4 + 3] > 8) {
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+        }
+        const shell = cropped(shellCtx.canvas, left, top, right - left + 1, bottom - top + 1);
+        // Key: a square centred on the decal, so the widget centres its icon on the key.
+        const keyCtx = shot(o => keyParts.has(o)), bounds = new THREE.Box3().setFromObject(k.label);
+        const a = toPixel(bounds.min), b = toPixel(bounds.max), centre = toPixel(bounds.getCenter(new THREE.Vector3()));
+        const span = Math.abs(b.x - a.x) * KEY_ART_SPAN;
+        const key = cropped(keyCtx.canvas, centre.x - span / 2, centre.y - span / 2, span, span);
+        return { shell, key };
+      } finally {
+        meshes.forEach((o, i) => o.visible = shown[i]);
+        k.label.material.map = map;
+        blankMap.dispose();
+        renderer.setPixelRatio(ratio);
+        resize();
+      }
+    },
     diagnostics() {
       return {
-        frames: rendered, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+        frames: rendered,
+        gl: { ...gl, isLost: renderer.getContext().isContextLost(), width: renderer.domElement.width, height: renderer.domElement.height,
+          cssWidth: renderer.domElement.clientWidth, cssHeight: renderer.domElement.clientHeight },
+        drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
         frameTimes: [...durations], renderCpuTimes: [...renderCpuTimes], pixelRatio: renderer.getPixelRatio(), animating: !!raf,
         appearance: { ...appearance }, sweepPhase, sweepX: sweep.value, sweepRunning: sweepRunning() && !document.hidden,
         reducedMotion: reduced.matches, hidden: document.hidden,

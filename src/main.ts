@@ -1,9 +1,10 @@
 import './style.css';
 import { createScene, type Scene } from './scene.ts';
-import { createMeetControls } from './meet.ts';
+import { createMeetControls, wavBytes } from './meet.ts';
 import { createAppearanceControls } from './appearance.ts';
 import { PAD_COUNT, makeBank, migrateBoard, type Board, type Pad } from './board.ts';
-import { iconElement, iconLabel, isIcon, randomIcon, safeIcon, searchIcons } from './icons.ts';
+import { iconElement, iconLabel, iconPng, isIcon, randomIcon, safeIcon, searchIcons } from './icons.ts';
+import { WIDGET_WAV_LIMIT, createNativeSync, nativeHandler, soundId } from './native.ts';
 import { $, errorMessage } from './dom.ts';
 
 interface ImportGeneration {
@@ -23,7 +24,9 @@ interface IconSession extends IconTarget {
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Missing #app');
-root.innerHTML = `<div id="device"><div id="brand" class="anchor drag-area">klangdeck</div><div id="tools" class="anchor"><button id="settings" title="Configure sounds and keys" aria-label="Settings">⚙</button><button id="hide" title="Hide" aria-label="Hide">−</button></div><div id="pads" aria-label="Sound pads"></div></div><div id="notice" role="status" aria-live="polite"></div><input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aiff" hidden><dialog id="dialog"><form id="editor"><header><h1>Your Klangdeck</h1><button id="close-dialog" type="button" aria-label="Close settings">×</button></header><label>Sound bank<select id="bank-select"></select></label><label>Bank name<div class="bank-row"><input id="bank-title" maxlength="28" required><button id="add-bank" type="button">＋ New bank</button></div></label><label>Pad<select id="edit-pad"></select></label><div class="edit-row"><label>Sound name<input id="pad-title" maxlength="24" placeholder="My sound"></label><label>Shortcut<input id="pad-key" maxlength="1" autocomplete="off" spellcheck="false" required></label></div><div class="icon-field"><span>Pad icon</span><button id="choose-icon" type="button"><span id="icon-preview"></span><span>Choose icon</span></button></div><p id="sound-info"></p><div class="sound-actions"><button id="replace-sound" type="button">Choose sound</button><button id="clear-sound" type="button">Remove sound</button></div><p class="help">Playable MP3, WAV, M4A, OGG, FLAC or AIFF. Up to 25 MB per sound. Your files stay on this Mac.</p><p class="help" id="shortcut-info">⌘ ⇧ Space opens Klangdeck. Esc stops all sounds.</p><p id="form-error" role="alert"></p><footer><button id="save-pad" type="submit" class="primary">Save</button></footer></form></dialog><dialog id="icon-dialog" aria-labelledby="icon-title"><header><h1 id="icon-title">Choose icon</h1><button id="close-icons" type="button" aria-label="Close icon picker">×</button></header><p id="icon-intro" class="help"></p><label for="icon-search">Search Lucide icons</label><input id="icon-search" type="search" placeholder="e.g. music, heart or lightning" autocomplete="off"><p id="icon-count" role="status"></p><div id="icon-results" aria-label="Available icons"><div id="icon-grid"></div></div><div class="icon-selection"><span id="chosen-icon"></span><span id="chosen-icon-name"></span><button id="random-icon" type="button">Random icon</button></div><p id="icon-error" role="alert"></p><footer><button id="skip-icon" type="button">Keep</button><button id="apply-icon" type="button" class="primary">Use icon</button></footer></dialog>`;
+const mobile = !!nativeHandler(), place = mobile ? 'this device' : 'this Mac';
+document.documentElement.classList.toggle('ios', mobile);
+root.innerHTML = `<div id="device"><div id="brand" class="anchor drag-area">klangdeck</div><div id="tools" class="anchor"><button id="settings" title="Configure sounds and keys" aria-label="Settings">⚙︎</button><button id="hide" title="Hide" aria-label="Hide">−</button></div><div id="pads" aria-label="Sound pads"></div></div><div id="notice" role="status" aria-live="polite"></div><input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aiff" hidden><dialog id="dialog"><form id="editor"><header><h1>Your Klangdeck</h1><button id="close-dialog" type="button" aria-label="Close settings">×</button></header><label>Sound bank<select id="bank-select"></select></label><label>Bank name<div class="bank-row"><input id="bank-title" maxlength="28" required><button id="add-bank" type="button">＋ New bank</button></div></label><label>Pad<select id="edit-pad"></select></label><div class="edit-row"><label>Sound name<input id="pad-title" maxlength="24" placeholder="My sound"></label><label>Shortcut<input id="pad-key" maxlength="1" autocomplete="off" spellcheck="false" required></label></div><div class="icon-field"><span>Pad icon</span><button id="choose-icon" type="button"><span id="icon-preview"></span><span>Choose icon</span></button></div><p id="sound-info"></p><div class="sound-actions"><button id="replace-sound" type="button">Choose sound</button><button id="clear-sound" type="button">Remove sound</button></div><p class="help">Playable MP3, WAV, M4A, OGG, FLAC or AIFF. Up to 25 MB per sound. Your files stay on ${place}.</p><p class="help" id="shortcut-info">⌘ ⇧ Space opens Klangdeck. Esc stops all sounds.</p><p id="form-error" role="alert"></p><footer><button id="save-pad" type="submit" class="primary">Save</button></footer></form></dialog><dialog id="icon-dialog" aria-labelledby="icon-title"><header><h1 id="icon-title">Choose icon</h1><button id="close-icons" type="button" aria-label="Close icon picker">×</button></header><p id="icon-intro" class="help"></p><label for="icon-search">Search Lucide icons</label><input id="icon-search" type="search" placeholder="e.g. music, heart or lightning" autocomplete="off"><p id="icon-count" role="status"></p><div id="icon-results" aria-label="Available icons"><div id="icon-grid"></div></div><div class="icon-selection"><span id="chosen-icon"></span><span id="chosen-icon-name"></span><button id="random-icon" type="button">Random icon</button></div><p id="icon-error" role="alert"></p><footer><button id="skip-icon" type="button">Keep</button><button id="apply-icon" type="button" class="primary">Use icon</button></footer></dialog>`;
 
 const dialog = $<HTMLDialogElement>('dialog'), iconDialog = $<HTMLDialogElement>('icon-dialog'), editor = $<HTMLFormElement>('editor');
 const audioFile = $<HTMLInputElement>('audio-file'), noticeBox = $('notice'), formError = $('form-error');
@@ -38,6 +41,7 @@ let noticeTimer: ReturnType<typeof setTimeout> | undefined, writeQueue: Promise<
 let editorIcon = 'Music', editorIconChosen = false, iconSession: IconSession | null = null;
 let iconMatches: string[] = [], iconFocus = 0, iconWindow = '', iconScrollFrame = 0;
 const meet = createMeetControls(editor, notice);
+const native = createNativeSync(nativeHandler(), { readSound: id => readSound(id), demoSound: kind => wavBytes(demoBuffer(kind)), wavSound, iconPng }, notice);
 const playTokens = Array<number>(PAD_COUNT).fill(0), pressSources = Array.from({ length: PAD_COUNT }, () => new Set<string>());
 const importTokens = new Map<string, number>(), pendingBuffers = new Map<string, Promise<AudioBuffer>>();
 
@@ -104,7 +108,8 @@ for (let i = 0; i < PAD_COUNT; i++) {
     b.focus();
     b.setPointerCapture(e.pointerId);
     hold(i, `pointer:${e.pointerId}`, true);
-    void trigger(i);
+    // A touch pointerdown is not a user gesture, so empty pads open the file picker from 'click' instead.
+    if (hasSound(current().pads[i])) void trigger(i);
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(event, e => hold(i, `pointer:${e.pointerId}`, false));
   b.addEventListener('click', e => {
@@ -112,7 +117,7 @@ for (let i = 0; i < PAD_COUNT; i++) {
       hold(i, 'accessible-click', true);
       void trigger(i);
       setTimeout(() => hold(i, 'accessible-click', false), 140);
-    }
+    } else if (state && !hasSound(current().pads[i])) void trigger(i);
   });
   b.addEventListener('contextmenu', e => {
     e.preventDefault();
@@ -142,7 +147,15 @@ try {
   throw e;
 }
 
-createAppearanceControls(editor, scene, notice);
+// The iPhone widget shows still images of this board; refresh them after launch and after lighting changes settle.
+let artTimer = 0;
+const sendArt = () => {
+  clearTimeout(artTimer);
+  // Captured inside the promise, so a capture that throws is reported the same way as a failed send.
+  artTimer = window.setTimeout(() => void Promise.resolve().then(() => native.art(scene.artwork())).catch(e => console.warn(lastError = `Widget art: ${errorMessage(e)}`)), 1500);
+};
+createAppearanceControls(editor, scene, notice, mobile ? sendArt : () => {});
+if (mobile) sendArt();
 
 function request<T>(req: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
@@ -193,6 +206,7 @@ function queueChange(change: (next: Board) => void, audio: { id: string; bytes: 
   return operation;
 }
 function render() {
+  void native.sync(board());
   const bank = current();
   scene.setPads(bank.pads);
   bank.pads.forEach((p, i) => {
@@ -215,8 +229,16 @@ function demoBuffer(kind: number) {
   }
   return b;
 }
+/**
+ * A saved sound as 16-bit WAV for the app's native player when iOS cannot play the original file.
+ * Reuses the buffer the board decoded (or is decoding) to play it, and checks the size before building the WAV.
+ */
+async function wavSound(id: string) {
+  const buffer = await loadBuffer({ audio: id, demo: null });
+  return 44 + buffer.length * buffer.numberOfChannels * 2 > WIDGET_WAV_LIMIT ? undefined : wavBytes(buffer);
+}
 const hasSound = (p: Pad) => !!p.audio || p.demo !== null;
-async function loadBuffer(p: Pad) {
+async function loadBuffer(p: Pick<Pad, 'audio' | 'demo'>) {
   const demo = p.demo, audio = p.audio;
   const id = demo !== null ? `demo:${demo}` : audio;
   if (id === null) throw new Error('This pad has no sound.');
@@ -258,6 +280,7 @@ async function trigger(i: number) {
     return;
   }
   const createdAt = Date.now(), epoch = playbackEpoch, bankId = current().id, token = ++playTokens[i];
+  if (mobile && await playNative(i, p, () => epoch === playbackEpoch && current().id === bankId && token === playTokens[i])) return;
   try {
     const ac = audioContext();
     await ac.resume();
@@ -282,9 +305,34 @@ async function trigger(i: number) {
     notice(`Sound could not be played: ${errorMessage(e)}`, true);
   }
 }
-function stopAll() {
+const nativeEnds: number[] = [];
+/**
+ * iPhone and iPad play pads with the app's native player, the one the widget uses: Web Audio there follows
+ * the silent switch. False only when iOS cannot play the file natively, so Web Audio is the one way left.
+ * `current` is false once Stop, a bank switch or a newer press of this pad came after this tap.
+ */
+async function playNative(i: number, p: Pad, current: () => boolean) {
+  const id = soundId(p);
+  if (!id) return false;
+  try {
+    const seconds = await native.play(id, p.name, current);
+    if (seconds === null) return false;
+    if (seconds > 0 && current()) {
+      scene.playing(i, true);
+      clearTimeout(nativeEnds[i]);
+      nativeEnds[i] = window.setTimeout(() => scene.playing(i, false), seconds * 1000);
+    }
+  } catch (e) {
+    if (current()) notice(`Sound could not be played: ${errorMessage(e)}`, true);
+  }
+  return true;
+}
+/** `fromNative` is set when the app or widget already stopped its player, so no second native Stop goes out. */
+function stopAll(fromNative = false) {
   playbackEpoch++;
+  nativeEnds.forEach(clearTimeout);
   meet.stop();
+  if (!fromNative) native.stop();
   for (const source of active.values()) source.stop();
   active.clear();
   for (let i = 0; i < PAD_COUNT; i++) scene.playing(i, false);
@@ -315,19 +363,25 @@ async function importSound(file: File, bankId: string, index: number) {
     const decoded = await audioContext().decodeAudioData(bytes.slice(0));
     const id = crypto.randomUUID(), name = file.name.replace(/\.[^.]+$/, '').slice(0, 24);
     if (!importCurrent(generation)) return;
-    await queueChange(next => {
-      if (!importCurrent(generation)) throw new Error('stale-import');
-      const pad = findPad(next, bankId, index);
-      if (!pad) throw new Error('Sound bank not found');
-      pad.audio = id;
-      pad.demo = null;
-      pad.name = name;
-      if (!pad.iconChosen || !isIcon(pad.icon)) {
-        pad.icon = randomIcon();
-        pad.iconChosen = false;
-      }
-    }, { id, bytes });
+    // Cached before the commit: the commit's widget sync may need this buffer for a WAV, and must not decode again.
     cacheBuffer(id, decoded);
+    try {
+      await queueChange(next => {
+        if (!importCurrent(generation)) throw new Error('stale-import');
+        const pad = findPad(next, bankId, index);
+        if (!pad) throw new Error('Sound bank not found');
+        pad.audio = id;
+        pad.demo = null;
+        pad.name = name;
+        if (!pad.iconChosen || !isIcon(pad.icon)) {
+          pad.icon = randomIcon();
+          pad.iconChosen = false;
+        }
+      }, { id, bytes });
+    } catch (e) {
+      buffers.delete(id);
+      throw e;
+    }
     notice(`“${name}” saved.`);
     if (dialog.open && current().id === bankId && selected === index) fillEditor();
     if (current().id === bankId && importCurrent(generation)) openIconPicker({ mode: 'import', bankId, index, audioId: id, generation });
@@ -362,6 +416,10 @@ window.addEventListener('keyup', e => {
   }
 });
 window.addEventListener('blur', releaseHolds);
+// iOS starts Web Audio only from a gesture such as touch release; the first press then plays on release.
+window.addEventListener('pointerup', () => {
+  if (context?.state === 'suspended') void context.resume();
+});
 $('hide').onclick = () => window.soundboard?.hide();
 $('hide').hidden = !window.soundboard;
 async function switchBank(bankId: string) {
@@ -407,7 +465,7 @@ function fillEditor() {
   editorIcon = safeIcon(p.icon);
   editorIconChosen = !!p.iconChosen;
   renderEditorIcon();
-  $('sound-info').textContent = p.audio ? 'Custom sound saved on this Mac.' : p.demo !== null ? 'Built-in demo sound. You can replace it.' : 'No sound saved here yet.';
+  $('sound-info').textContent = p.audio ? `Custom sound saved on ${place}.` : p.demo !== null ? 'Built-in demo sound. You can replace it.' : 'No sound saved here yet.';
   $<HTMLButtonElement>('clear-sound').disabled = !hasSound(p);
   formError.textContent = '';
 }
@@ -484,7 +542,11 @@ editor.onsubmit = async e => {
     formError.textContent = message === 'This shortcut is already used.' ? message : 'Save failed. Please check available disk space.';
   }
 };
-window.addEventListener('klangdeck:settings', () => openSettings());
+window.addEventListener('klangdeck:settings', () => {
+  if (!dialogsOpen()) openSettings();
+});
+// Sent by the app after its player stopped (widget Stop, native toolbar): clear Web Audio and the keys only.
+window.addEventListener('klangdeck:stop', () => stopAll(true));
 
 function renderEditorIcon() {
   $('icon-preview').replaceChildren(iconElement(editorIcon, 24));
@@ -496,15 +558,16 @@ function updateIconSelection() {
   for (const button of iconGrid.querySelectorAll<HTMLElement>(':scope > button')) button.setAttribute('aria-pressed', String(button.dataset.icon === iconSession.icon));
 }
 const focusIcon = () => iconGrid.querySelector<HTMLElement>(`[data-index="${iconFocus}"]`)?.focus({ preventScroll: true });
-const ICON_MOVES: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 };
-/** Renders only the icon buttons near the visible scroll window of the 8-column grid. */
+/** Up to 8 columns; on touch screens only as many as keep each icon a 44 pt target (the cell is 6 px wider). */
+const iconColumns = (width: number) => mobile ? Math.max(1, Math.min(8, Math.floor(width / 50))) : 8;
+/** Renders only the icon buttons near the visible scroll window of the icon grid. */
 function paintIconWindow(force = false) {
   const viewport = iconResults, grid = iconGrid, width = grid.clientWidth;
   if (!width) return;
-  const stride = width / 8, rows = Math.ceil(iconMatches.length / 8);
+  const cols = iconColumns(width), stride = width / cols, rows = Math.ceil(iconMatches.length / cols);
   grid.style.height = `${rows * stride}px`;
-  const start = Math.max(0, Math.floor(viewport.scrollTop / stride) - 2) * 8;
-  const end = Math.min(iconMatches.length, (Math.ceil((viewport.scrollTop + viewport.clientHeight) / stride) + 2) * 8);
+  const start = Math.max(0, Math.floor(viewport.scrollTop / stride) - 2) * cols;
+  const end = Math.min(iconMatches.length, (Math.ceil((viewport.scrollTop + viewport.clientHeight) / stride) + 2) * cols);
   const windowKey = `${start}:${end}:${width}`;
   if (!force && windowKey === iconWindow) return;
   iconWindow = windowKey;
@@ -519,7 +582,7 @@ function paintIconWindow(force = false) {
     button.setAttribute('aria-label', button.title);
     button.tabIndex = i === iconFocus ? 0 : -1;
     button.append(iconElement(id, 25));
-    Object.assign(button.style, { left: `${i % 8 * stride}px`, top: `${Math.floor(i / 8) * stride}px`, width: `${stride - 6}px`, height: `${stride - 6}px` });
+    Object.assign(button.style, { left: `${i % cols * stride}px`, top: `${Math.floor(i / cols) * stride}px`, width: `${stride - 6}px`, height: `${stride - 6}px` });
     button.onfocus = () => {
       iconFocus = i;
       for (const b of grid.querySelectorAll<HTMLElement>(':scope > button')) b.tabIndex = b === button ? 0 : -1;
@@ -530,10 +593,11 @@ function paintIconWindow(force = false) {
       updateIconSelection();
     };
     button.onkeydown = e => {
-      if (!(e.key in ICON_MOVES) && e.key !== 'Home' && e.key !== 'End') return;
+      const move = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols } as Record<string, number>)[e.key];
+      if (move === undefined && e.key !== 'Home' && e.key !== 'End') return;
       e.preventDefault();
-      iconFocus = e.key === 'Home' ? 0 : e.key === 'End' ? iconMatches.length - 1 : Math.max(0, Math.min(iconMatches.length - 1, i + ICON_MOVES[e.key]));
-      const top = Math.floor(iconFocus / 8) * stride;
+      iconFocus = e.key === 'Home' ? 0 : e.key === 'End' ? iconMatches.length - 1 : Math.max(0, Math.min(iconMatches.length - 1, i + move));
+      const top = Math.floor(iconFocus / cols) * stride;
       if (top < viewport.scrollTop) viewport.scrollTop = top;
       else if (top + stride > viewport.scrollTop + viewport.clientHeight) viewport.scrollTop = top + stride - viewport.clientHeight;
       paintIconWindow(true);
@@ -628,6 +692,11 @@ applyIcon.onclick = async () => {
   }
 };
 
+// The last uncaught error, for the diagnostics only.
+let lastError = '';
+addEventListener('error', e => lastError = errorMessage(e.error ?? e.message));
+addEventListener('unhandledrejection', e => lastError = errorMessage(e.reason));
+
 Object.defineProperty(window, '__soundboardDiagnostics', {
   value: () => ({
     ready: !!state,
@@ -635,10 +704,12 @@ Object.defineProperty(window, '__soundboardDiagnostics', {
     bankName: state ? current().name : null,
     pads: state ? current().pads.map(p => ({ name: p.name, binding: p.binding, hasAudio: !!p.audio, demo: p.demo, icon: p.icon, iconChosen: !!p.iconChosen })) : [],
     meet: meet.diagnostics(),
+    native: native.diagnostics(),
     activeSounds: active.size,
     cachedBuffers: buffers.size,
     pendingBuffers: pendingBuffers.size,
     audioState: context?.state ?? 'not-created',
+    lastError,
     ...scene.diagnostics()
   }),
   writable: false
