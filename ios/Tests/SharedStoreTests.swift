@@ -43,6 +43,20 @@ final class SharedStoreTests: XCTestCase {
     UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
   }
 
+  /// A capture from a lost or hidden WebGL page is a correctly sized PNG with no visible pixel. It must never replace
+  /// the widget's last good artwork; artwork with transparent corners, like the real shell, is still accepted.
+  func testBlankArtworkNeverReplacesGoodArtwork() async throws {
+    let size = CGSize(width: 300, height: 150)
+    let blank = UIGraphicsImageRenderer(size: size).pngData { _ in }
+    let corners = UIGraphicsImageRenderer(size: size).pngData { $0.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size)) }
+    for id in ["shell", "key"] {
+      try await store.save(kind: "art", id: id, data: corners)
+      await XCTAssertThrowsAsync(try await self.store.save(kind: "art", id: id, data: blank), "blank \(id) artwork")
+      let kept = try XCTUnwrap(store.artURL(id).flatMap { try? Data(contentsOf: $0) })
+      XCTAssertEqual(kept, corners, "the last good \(id) artwork was replaced by a blank one")
+    }
+  }
+
   func testBoardReportsMissingAssetsThenCommits() async throws {
     let missing = try await store.commit(board())
     XCTAssertEqual(missing, .missing(["icon:Music", "sound:demo-0"]))

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { base64, createNativeSync, type NativeSources } from '../src/native.ts';
+import { createArtSender, base64, createNativeSync, type NativeSources } from '../src/native.ts';
 import { makeBank, type Board } from '../src/board.ts';
 
 interface Message {
@@ -461,4 +461,54 @@ test('a lost reply to that extra Play rejects, without a Web Audio fallback that
   assert.equal(app.messages.filter(m => m.type === 'play').length, 2);
   assert.deepEqual(notices, [], 'no Web Audio fallback notice');
   assert.deepEqual(sync.diagnostics().appOnly, []);
+});
+
+const settle = () => new Promise(resolve => setTimeout(resolve, 5));
+const artImages = { shell: 'data:image/png;base64,c2hlbGw=', key: 'data:image/png;base64,a2V5' };
+
+test('widget artwork waits while the page is hidden, then sends once it is visible again', async () => {
+  let hidden = true, captures = 0;
+  const sent: unknown[] = [];
+  const art = createArtSender(() => (captures++, artImages), async images => { sent.push(images); }, () => hidden, () => {}, 0);
+  art.request();
+  await settle();
+  assert.equal(captures, 0, 'a hidden page draws nothing, so it is not captured');
+  art.resume();
+  await settle();
+  assert.equal(captures, 0, 'still hidden');
+  hidden = false;
+  art.resume();
+  await settle();
+  assert.deepEqual(sent, [artImages]);
+  art.resume();
+  await settle();
+  assert.equal(sent.length, 1, 'nothing pending after a good send');
+});
+
+test('a failed capture sends nothing and is retried on the next resume, not in a loop', async () => {
+  let blank = true, captures = 0;
+  const sent: unknown[] = [], warnings: unknown[] = [];
+  const art = createArtSender(() => {
+    captures++;
+    if (blank) throw new Error('the shell capture is blank');
+    return artImages;
+  }, async images => { sent.push(images); }, () => false, e => warnings.push(e), 0);
+  art.request();
+  await settle();
+  await settle();
+  assert.deepEqual([captures, sent.length, warnings.length], [1, 0, 1], 'one try, no blank artwork sent, one warning');
+  blank = false;
+  art.resume();
+  await settle();
+  assert.deepEqual(sent, [artImages]);
+});
+
+test('requests in quick succession send the artwork once', async () => {
+  const sent: unknown[] = [];
+  const art = createArtSender(() => artImages, async images => { sent.push(images); }, () => false, () => {}, 0);
+  art.request();
+  art.request();
+  art.request();
+  await settle();
+  assert.equal(sent.length, 1);
 });

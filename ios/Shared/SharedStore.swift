@@ -153,6 +153,8 @@ actor SharedStore {
       guard data.count <= Self.maxArtBytes, let image = UIImage(data: data), image.size.width <= 1024, image.size.height <= 1024 else {
         throw KlangdeckError.invalid("bad artwork")
       }
+      // A capture from a hidden page or a lost WebGL context is fully transparent: keep the last good artwork.
+      guard Self.hasVisiblePixel(image) else { throw KlangdeckError.invalid("blank artwork") }
     default:
       throw KlangdeckError.invalid("bad asset kind")
     }
@@ -190,6 +192,17 @@ actor SharedStore {
   }
 
   // MARK: Paths
+
+  /// True when any pixel has an alpha above 8 of 255, the threshold the board uses to crop its artwork.
+  nonisolated static func hasVisiblePixel(_ image: UIImage) -> Bool {
+    guard let cg = image.cgImage, let context = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8,
+      bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue), let data = context.data else {
+      return false
+    }
+    context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+    let alpha = UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: context.bytesPerRow * cg.height)
+    return alpha.contains { $0 > 8 }
+  }
 
   /// IDs are Lucide names, UUIDs or "demo-N": letters, digits and dashes only, so no path can escape the folder.
   static func validID(_ id: String) -> Bool {

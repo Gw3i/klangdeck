@@ -43,13 +43,40 @@ export function base64(bytes: ArrayBuffer) {
 }
 
 /**
+ * Sends the widget artwork `delay` ms after the last request. A hidden page sends nothing, and a failed capture (lost
+ * WebGL context, blank frame) or send leaves the request pending; `resume` retries it once the page is visible again.
+ */
+export function createArtSender(
+  capture: () => Record<'shell' | 'key', string>,
+  send: (images: Record<'shell' | 'key', string>) => Promise<void>,
+  hidden: () => boolean,
+  warn: (error: unknown) => void,
+  delay = 1500
+) {
+  let timer: ReturnType<typeof setTimeout> | undefined, pending = false, round = 0;
+  const request = () => {
+    clearTimeout(timer);
+    pending = true;
+    const mine = ++round;
+    timer = setTimeout(() => {
+      if (hidden()) return;
+      // Captured inside the promise, so a capture that throws is reported the same way as a failed send.
+      void Promise.resolve().then(() => send(capture())).then(() => {
+        if (mine === round) pending = false;
+      }, warn);
+    }, delay);
+  };
+  return { request, resume: () => { if (pending && !hidden()) request(); } };
+}
+
+/** The board's own copy of a sound is gone, so neither the app nor Web Audio can play it. */
+class MissingFile extends Error {}
+
+/**
  * Mirrors the current sound bank into the app's shared storage for the widget.
  * Sends a small manifest; the app answers with files it lacks; only those are uploaded, once per id.
  * One sync runs at a time and later boards replace queued ones, so the app never deletes files a newer board needs.
  */
-/** The board's own copy of a sound is gone, so neither the app nor Web Audio can play it. */
-class MissingFile extends Error {}
-
 export function createNativeSync(handler: NativeHandler | undefined, sources: NativeSources, notice: (message: string, error?: boolean) => void) {
   let queued: Board | null = null, lastSent = '', art = false, running: Promise<void> | null = null, status: 'off' | 'pending' | 'synced' | 'error' = handler ? 'pending' : 'off';
   const appOnly = new Set<string>();

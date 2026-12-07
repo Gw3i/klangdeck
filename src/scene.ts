@@ -489,6 +489,8 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
       const ratio = renderer.getPixelRatio(), side = 768;
       // Borrows the live renderer, camera, meshes and key texture; a failed capture must still hand them back.
       try {
+        // A lost context or a page that draws nothing yields fully transparent images: refuse them, never send them.
+        if (renderer.getContext().isContextLost()) throw new Error('WebGL context is lost');
         renderer.setPixelRatio(1);
         renderer.setSize(side, side, false);
         Object.assign(camera, { top: VIEW_HALF_HEIGHT, bottom: -VIEW_HALF_HEIGHT, left: -VIEW_HALF_HEIGHT, right: VIEW_HALF_HEIGHT });
@@ -513,11 +515,14 @@ export function createScene(host: HTMLElement, onLayout: (layout: Layout) => voi
           left = Math.min(left, x);
           right = Math.max(right, x);
         }
+        if (right < left) throw new Error('the shell capture is blank');
         const shell = cropped(shellCtx.canvas, left, top, right - left + 1, bottom - top + 1);
         // Key: a square centred on the decal, so the widget centres its icon on the key.
         const keyCtx = shot(o => keyParts.has(o)), bounds = new THREE.Box3().setFromObject(k.label);
         const a = toPixel(bounds.min), b = toPixel(bounds.max), centre = toPixel(bounds.getCenter(new THREE.Vector3()));
         const span = Math.abs(b.x - a.x) * KEY_ART_SPAN;
+        const keyPixels = keyCtx.getImageData(0, 0, side, side).data;
+        if (!keyPixels.some((v, i) => i % 4 === 3 && v > 8)) throw new Error('the key capture is blank');
         const key = cropped(keyCtx.canvas, centre.x - span / 2, centre.y - span / 2, span, span);
         return { shell, key };
       } finally {

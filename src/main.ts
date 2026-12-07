@@ -4,7 +4,7 @@ import { createMeetControls, wavBytes } from './meet.ts';
 import { createAppearanceControls } from './appearance.ts';
 import { PAD_COUNT, makeBank, migrateBoard, type Board, type Pad } from './board.ts';
 import { iconElement, iconLabel, iconPng, isIcon, randomIcon, safeIcon, searchIcons } from './icons.ts';
-import { WIDGET_WAV_LIMIT, createNativeSync, nativeHandler, soundId } from './native.ts';
+import { WIDGET_WAV_LIMIT, createArtSender, createNativeSync, nativeHandler, soundId } from './native.ts';
 import { $, errorMessage } from './dom.ts';
 
 interface ImportGeneration {
@@ -148,14 +148,14 @@ try {
 }
 
 // The iPhone widget shows still images of this board; refresh them after launch and after lighting changes settle.
-let artTimer = 0;
-const sendArt = () => {
-  clearTimeout(artTimer);
-  // Captured inside the promise, so a capture that throws is reported the same way as a failed send.
-  artTimer = window.setTimeout(() => void Promise.resolve().then(() => native.art(scene.artwork())).catch(e => console.warn(lastError = `Widget art: ${errorMessage(e)}`)), 1500);
-};
-createAppearanceControls(editor, scene, notice, mobile ? sendArt : () => {});
-if (mobile) sendArt();
+// A widget press can start the app in the background, where the page draws nothing: the capture then waits.
+const art = createArtSender(() => scene.artwork(), images => native.art(images), () => document.hidden, e => console.warn(lastError = `Widget art: ${errorMessage(e)}`));
+createAppearanceControls(editor, scene, notice, mobile ? art.request : () => {});
+if (mobile) {
+  document.addEventListener('visibilitychange', art.resume);
+  document.addEventListener('webglcontextrestored', art.resume, true);
+  art.request();
+}
 
 function request<T>(req: IDBRequest<T>) {
   return new Promise<T>((resolve, reject) => {
