@@ -463,3 +463,36 @@ dialog footer {
 #icon-dialog svg {
   pointer-events:none;
 }
+
+/* iPhone and iPad app: no Mac shortcut or Meet setup, touch-sized controls, inputs at 16px so iOS does not zoom on focus. */
+.ios #shortcut-info,.ios #meet-settings {
+  display:none;
+}
+
+.ios #device {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+}
+
+/* The app shows Stop and Settings as native glass buttons above the board. */
+.ios #tools {
+  display:none;
+}
+
+.ios dialog {
+  width:min(480px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+}
+
+.ios dialog input,.ios dialog select {
+  font-size:16px;
+}
+
+.ios dialog button:not(#icon-grid>button) {
+  min-height:44px;
+  font-size:14px;
+}
+
+.ios #close-dialog,.ios #close-icons {
+  min-width:44px;
+}

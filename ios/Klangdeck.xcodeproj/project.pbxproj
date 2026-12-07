@@ -1,0 +1,699 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DF0E4606D48D44E43315819 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 93ADD5C6B9521499715E3208 /* Colors.xcassets */; };
+		2297E0261B834AC15DFAFFDA /* KlangdeckUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C779A41B4AE3D9BBB2F3FE /* KlangdeckUITests.swift */; };
+		4A90894C2155AC52779410CC /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB1231F2DEEBD0ED440B5B2 /* Intents.swift */; };
+		649ADB6D42019B2CCAE3C3C8 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 12D58D2425658E75653C31C9 /* Web */; };
+		71248609412F9053240B1F93 /* WidgetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F72BBE4AF3BEE644AAFCC73 /* WidgetUITests.swift */; };
+		8931351C6D011D1FC9EA3E39 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37A84DEE25FAABF956228A6B /* SharedStore.swift */; };
+		8F966DBDFAC83EE0FAD423FF /* SharedStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 232BD0149B869BEB2FAAF72B /* SharedStoreTests.swift */; };
+		9B21C0329CCE41D8EBA8791D /* KlangdeckWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86DE11C77DD1383C0A69768 /* KlangdeckWidget.swift */; };
+		AA08126A2BF3B30EBBDA6BAC /* PadAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7510370136C48DD5A505867A /* PadAudio.swift */; };
+		AF3B221E9651D12903678B73 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 93ADD5C6B9521499715E3208 /* Colors.xcassets */; };
+		B662A9423E9DA657A0187699 /* KlangdeckWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0D2059166D69F74E6B7380FD /* KlangdeckWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C3B3D0A017A46C89B9D6FED3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F41FDB12EC58FA2B34449CD7 /* Assets.xcassets */; };
+		D4E96E448E4469968CA44248 /* KlangdeckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29168748D25192BB620719BD /* KlangdeckApp.swift */; };
+		DAECF0E79573E65B3AB949E5 /* PadAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7510370136C48DD5A505867A /* PadAudio.swift */; };
+		DE8E9583D36E22767C3A922C /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB1231F2DEEBD0ED440B5B2 /* Intents.swift */; };
+		E9F09AAADEFE48C2E779A3E9 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37A84DEE25FAABF956228A6B /* SharedStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		71BFA6908E89243C6A0DBD6B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5456725AFCB726DE4FF8CE83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 708859F84C01E574CA74E994;
+			remoteInfo = Klangdeck;
+		};
+		7C1A43A1819F7C9759AAF955 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5456725AFCB726DE4FF8CE83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 708859F84C01E574CA74E994;
+			remoteInfo = Klangdeck;
+		};
+		F322D757CC174A1DDCA48BEA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5456725AFCB726DE4FF8CE83 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 711B08E21579C610017BCC9C;
+			remoteInfo = KlangdeckWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2BC05216FD6DBD91075FA16D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B662A9423E9DA657A0187699 /* KlangdeckWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0755C709B48705A17A342AFC /* Klangdeck.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Klangdeck.entitlements; sourceTree = "<group>"; };
+		0D2059166D69F74E6B7380FD /* KlangdeckWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KlangdeckWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		12D58D2425658E75653C31C9 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Web; sourceTree = SOURCE_ROOT; };
+		232BD0149B869BEB2FAAF72B /* SharedStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStoreTests.swift; sourceTree = "<group>"; };
+		29168748D25192BB620719BD /* KlangdeckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlangdeckApp.swift; sourceTree = "<group>"; };
+		303F4E23F0437307C770FAD8 /* KlangdeckTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KlangdeckTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		37A84DEE25FAABF956228A6B /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		4844AC4B6169D03EDA1AAF69 /* Klangdeck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Klangdeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		560B0CC160F931608BD7C07E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5F72BBE4AF3BEE644AAFCC73 /* WidgetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetUITests.swift; sourceTree = "<group>"; };
+		68B4CD36DDEE2F5CC6BE16BD /* KlangdeckUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KlangdeckUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6DB1231F2DEEBD0ED440B5B2 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		7510370136C48DD5A505867A /* PadAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadAudio.swift; sourceTree = "<group>"; };
+		93ADD5C6B9521499715E3208 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
+		B0C779A41B4AE3D9BBB2F3FE /* KlangdeckUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlangdeckUITests.swift; sourceTree = "<group>"; };
+		B8F13F287C5CD3F357BA554B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F41FDB12EC58FA2B34449CD7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F86DE11C77DD1383C0A69768 /* KlangdeckWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KlangdeckWidget.swift; sourceTree = "<group>"; };
+		FC5CE65985DF9BC4D5C276DE /* KlangdeckWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KlangdeckWidget.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		17006BF76EB9A2CD8A8C3FD5 /* Klangdeck */ = {
+			isa = PBXGroup;
+			children = (
+				F41FDB12EC58FA2B34449CD7 /* Assets.xcassets */,
+				560B0CC160F931608BD7C07E /* Info.plist */,
+				0755C709B48705A17A342AFC /* Klangdeck.entitlements */,
+				29168748D25192BB620719BD /* KlangdeckApp.swift */,
+			);
+			path = Klangdeck;
+			sourceTree = "<group>";
+		};
+		3F4B04B3945D3CD3F84A5E6F /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				B8F13F287C5CD3F357BA554B /* Info.plist */,
+				FC5CE65985DF9BC4D5C276DE /* KlangdeckWidget.entitlements */,
+				F86DE11C77DD1383C0A69768 /* KlangdeckWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		5A735E4AE213A46CC6B6B718 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				B0C779A41B4AE3D9BBB2F3FE /* KlangdeckUITests.swift */,
+				5F72BBE4AF3BEE644AAFCC73 /* WidgetUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		633EC164CB8B896DDBC4266F = {
+			isa = PBXGroup;
+			children = (
+				12D58D2425658E75653C31C9 /* Web */,
+				17006BF76EB9A2CD8A8C3FD5 /* Klangdeck */,
+				C9CA6E615F8BA046BCE345A8 /* Shared */,
+				FF56DA63EF4A18834418979A /* Tests */,
+				5A735E4AE213A46CC6B6B718 /* UITests */,
+				3F4B04B3945D3CD3F84A5E6F /* Widget */,
+				CAF427D77DC0AD13D632E8A1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C9CA6E615F8BA046BCE345A8 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				93ADD5C6B9521499715E3208 /* Colors.xcassets */,
+				6DB1231F2DEEBD0ED440B5B2 /* Intents.swift */,
+				7510370136C48DD5A505867A /* PadAudio.swift */,
+				37A84DEE25FAABF956228A6B /* SharedStore.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		CAF427D77DC0AD13D632E8A1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4844AC4B6169D03EDA1AAF69 /* Klangdeck.app */,
+				303F4E23F0437307C770FAD8 /* KlangdeckTests.xctest */,
+				68B4CD36DDEE2F5CC6BE16BD /* KlangdeckUITests.xctest */,
+				0D2059166D69F74E6B7380FD /* KlangdeckWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FF56DA63EF4A18834418979A /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				232BD0149B869BEB2FAAF72B /* SharedStoreTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42051C5FBEF0C2CE047556CD /* KlangdeckUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1ADE8F17F6E84EF6B7082097 /* Build configuration list for PBXNativeTarget "KlangdeckUITests" */;
+			buildPhases = (
+				5941FF8DF3991B6E0DC6F9CC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A3D8C2DA809BFE7B7F36DD01 /* PBXTargetDependency */,
+			);
+			name = KlangdeckUITests;
+			packageProductDependencies = (
+			);
+			productName = KlangdeckUITests;
+			productReference = 68B4CD36DDEE2F5CC6BE16BD /* KlangdeckUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		708859F84C01E574CA74E994 /* Klangdeck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3CAA334EDAB2D6426F4DAC17 /* Build configuration list for PBXNativeTarget "Klangdeck" */;
+			buildPhases = (
+				58C1C9CE8D2202F3CE692F08 /* Sources */,
+				DE9525A262135BF70D5EB02F /* Resources */,
+				2BC05216FD6DBD91075FA16D /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F8F4412B0372B8C172082426 /* PBXTargetDependency */,
+			);
+			name = Klangdeck;
+			packageProductDependencies = (
+			);
+			productName = Klangdeck;
+			productReference = 4844AC4B6169D03EDA1AAF69 /* Klangdeck.app */;
+			productType = "com.apple.product-type.application";
+		};
+		711B08E21579C610017BCC9C /* KlangdeckWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD85637F3C830E9CAE1A63AB /* Build configuration list for PBXNativeTarget "KlangdeckWidget" */;
+			buildPhases = (
+				FBD6D3B2FF3D7935D94E4FE0 /* Sources */,
+				5878C0535503CB989D74FAED /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KlangdeckWidget;
+			packageProductDependencies = (
+			);
+			productName = KlangdeckWidget;
+			productReference = 0D2059166D69F74E6B7380FD /* KlangdeckWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		BED5642DE97C744C9FE6074B /* KlangdeckTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B72FB43AEC3B195AD27CD757 /* Build configuration list for PBXNativeTarget "KlangdeckTests" */;
+			buildPhases = (
+				471DCA7C2C70805AE4CEE64C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C9931F92C17B4EE9C2A4B6FE /* PBXTargetDependency */,
+			);
+			name = KlangdeckTests;
+			packageProductDependencies = (
+			);
+			productName = KlangdeckTests;
+			productReference = 303F4E23F0437307C770FAD8 /* KlangdeckTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5456725AFCB726DE4FF8CE83 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					42051C5FBEF0C2CE047556CD = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 708859F84C01E574CA74E994;
+					};
+					708859F84C01E574CA74E994 = {
+						DevelopmentTeam = 6D4YX9Z88A;
+						ProvisioningStyle = Automatic;
+					};
+					711B08E21579C610017BCC9C = {
+						DevelopmentTeam = 6D4YX9Z88A;
+						ProvisioningStyle = Automatic;
+					};
+					BED5642DE97C744C9FE6074B = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 386D91D5B4512EF63230D81A /* Build configuration list for PBXProject "Klangdeck" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 633EC164CB8B896DDBC4266F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CAF427D77DC0AD13D632E8A1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				708859F84C01E574CA74E994 /* Klangdeck */,
+				711B08E21579C610017BCC9C /* KlangdeckWidget */,
+				BED5642DE97C744C9FE6074B /* KlangdeckTests */,
+				42051C5FBEF0C2CE047556CD /* KlangdeckUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5878C0535503CB989D74FAED /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF3B221E9651D12903678B73 /* Colors.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE9525A262135BF70D5EB02F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3B3D0A017A46C89B9D6FED3 /* Assets.xcassets in Resources */,
+				0DF0E4606D48D44E43315819 /* Colors.xcassets in Resources */,
+				649ADB6D42019B2CCAE3C3C8 /* Web in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		471DCA7C2C70805AE4CEE64C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8F966DBDFAC83EE0FAD423FF /* SharedStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58C1C9CE8D2202F3CE692F08 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A90894C2155AC52779410CC /* Intents.swift in Sources */,
+				D4E96E448E4469968CA44248 /* KlangdeckApp.swift in Sources */,
+				AA08126A2BF3B30EBBDA6BAC /* PadAudio.swift in Sources */,
+				8931351C6D011D1FC9EA3E39 /* SharedStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5941FF8DF3991B6E0DC6F9CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2297E0261B834AC15DFAFFDA /* KlangdeckUITests.swift in Sources */,
+				71248609412F9053240B1F93 /* WidgetUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBD6D3B2FF3D7935D94E4FE0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE8E9583D36E22767C3A922C /* Intents.swift in Sources */,
+				9B21C0329CCE41D8EBA8791D /* KlangdeckWidget.swift in Sources */,
+				DAECF0E79573E65B3AB949E5 /* PadAudio.swift in Sources */,
+				E9F09AAADEFE48C2E779A3E9 /* SharedStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A3D8C2DA809BFE7B7F36DD01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 708859F84C01E574CA74E994 /* Klangdeck */;
+			targetProxy = 7C1A43A1819F7C9759AAF955 /* PBXContainerItemProxy */;
+		};
+		C9931F92C17B4EE9C2A4B6FE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 708859F84C01E574CA74E994 /* Klangdeck */;
+			targetProxy = 71BFA6908E89243C6A0DBD6B /* PBXContainerItemProxy */;
+		};
+		F8F4412B0372B8C172082426 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 711B08E21579C610017BCC9C /* KlangdeckWidget */;
+			targetProxy = F322D757CC174A1DDCA48BEA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		11EC7A3BA2CA3D5FAFABC9CA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Klangdeck;
+			};
+			name = Release;
+		};
+		3531B788C7906EFBE3F17770 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Klangdeck.app/Klangdeck";
+			};
+			name = Debug;
+		};
+		3CE31C3D9BD67CB3C2A505C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Klangdeck.app/Klangdeck";
+			};
+			name = Release;
+		};
+		4C1965C6CB97F5E67F5F570E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Widget/KlangdeckWidget.entitlements;
+				DEVELOPMENT_TEAM = 6D4YX9Z88A;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		72CC47EC3CF7A100F3104557 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Widget/KlangdeckWidget.entitlements;
+				DEVELOPMENT_TEAM = 6D4YX9Z88A;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9A654CA4216E60500CB4F0FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Klangdeck;
+			};
+			name = Debug;
+		};
+		9F0CE7660727BF2370243125 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Klangdeck/Klangdeck.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 6D4YX9Z88A;
+				INFOPLIST_FILE = Klangdeck/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AD3F23AFA8C592E1F4CB712C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP = group.app.klangdeck.Klangdeck;
+				APP_ID = app.klangdeck.Klangdeck;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.3.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BE869E65C2124EA4AFF9C21D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Klangdeck/Klangdeck.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 6D4YX9Z88A;
+				INFOPLIST_FILE = Klangdeck/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CF2E5BAB60C239A9270F1CF3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP = group.app.klangdeck.Klangdeck;
+				APP_ID = app.klangdeck.Klangdeck;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.3.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1ADE8F17F6E84EF6B7082097 /* Build configuration list for PBXNativeTarget "KlangdeckUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A654CA4216E60500CB4F0FE /* Debug */,
+				11EC7A3BA2CA3D5FAFABC9CA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		386D91D5B4512EF63230D81A /* Build configuration list for PBXProject "Klangdeck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CF2E5BAB60C239A9270F1CF3 /* Debug */,
+				AD3F23AFA8C592E1F4CB712C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3CAA334EDAB2D6426F4DAC17 /* Build configuration list for PBXNativeTarget "Klangdeck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE869E65C2124EA4AFF9C21D /* Debug */,
+				9F0CE7660727BF2370243125 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AD85637F3C830E9CAE1A63AB /* Build configuration list for PBXNativeTarget "KlangdeckWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4C1965C6CB97F5E67F5F570E /* Debug */,
+				72CC47EC3CF7A100F3104557 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B72FB43AEC3B195AD27CD757 /* Build configuration list for PBXNativeTarget "KlangdeckTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3531B788C7906EFBE3F17770 /* Debug */,
+				3CE31C3D9BD67CB3C2A505C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5456725AFCB726DE4FF8CE83 /* Project object */;
+}

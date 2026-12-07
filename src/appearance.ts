@@ -24,7 +24,7 @@ function savedSettings(): Appearance {
   return settings;
 }
 
-export function createAppearanceControls(editor: HTMLFormElement, scene: Scene, notice: (message: string, error?: boolean) => void) {
+export function createAppearanceControls(editor: HTMLFormElement, scene: Scene, notice: (message: string, error?: boolean) => void, onChange: () => void) {
   const settings = savedSettings();
   const panel = document.createElement('fieldset');
   panel.className = 'appearance-controls';
@@ -44,6 +44,7 @@ export function createAppearanceControls(editor: HTMLFormElement, scene: Scene, 
   }
   function save() {
     apply();
+    onChange();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {

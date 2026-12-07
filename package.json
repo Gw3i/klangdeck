@@ -14,7 +14,11 @@
     "start": "npm run build && electron .",
     "test": "npm run build:main && node --test tests/*.test.ts",
     "test:audio": "npm run build:main && electron build/tests/meet-audio-runner.cjs .qa/meet-audio-userdata",
-    "package": "npm run build && node scripts/package.ts"
+    "package": "npm run build && node scripts/package.ts",
+    "ios:web": "npm run typecheck && vite build --base=./ --outDir ios/Web --emptyOutDir",
+    "ios:sim": "npm run ios:web && xcodebuild -project ios/Klangdeck.xcodeproj -scheme Klangdeck -derivedDataPath build/ios -destination 'generic/platform=iOS Simulator' build",
+    "ios:test": "npm run ios:web && xcodebuild -project ios/Klangdeck.xcodeproj -scheme Klangdeck -derivedDataPath build/ios -destination 'platform=iOS Simulator,name=iPhone 17' -skip-testing:KlangdeckUITests/PhysicalDiagnosticUITests test",
+    "ios:device": "npm run ios:web && xcodebuild -project ios/Klangdeck.xcodeproj -scheme Klangdeck -derivedDataPath build/ios -destination generic/platform=iOS -configuration Release build"
   },
   "dependencies": {
     "lucide": "1.80.0",
